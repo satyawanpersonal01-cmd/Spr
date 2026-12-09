@@ -1,5 +1,3 @@
-name: Build APK
-
 on:
   workflow_dispatch:
   push:
@@ -17,15 +15,12 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK & Accept Licenses
+      - name: Set up Android SDK & Accept Licenses
         run: |
           mkdir -p $HOME/.android
           touch $HOME/.android/repositories.cfg
           yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-33" "build-tools;34.0.0"
-
-      - name: Install NDK & CMake
-        run: sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
