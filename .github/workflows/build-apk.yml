@@ -1,77 +1,22 @@
-name: Build AutoEditor 4K
-
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
-
+    branches: [ master ]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Normalize project root
-        run: |
-          if [ ! -f settings.gradle.kts ] && [ -f AutoEditor-AndroidApp/settings.gradle.kts ]; then
-            cp -r AutoEditor-AndroidApp/. .
-          fi
-
-      - name: Set up JDK 17
+      - uses: actions/checkout@v4
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
-
-      - name: Install NDK & CMake
+      - name: Download FFmpeg
         run: |
-          export ANDROID_HOME=$HOME/Android/Sdk
-          mkdir -p $ANDROID_HOME/cmdline-tools
-          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
-            curl -sL https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o cmdlinetools.zip
-            unzip -q cmdlinetools.zip -d $ANDROID_HOME/cmdline-tools
-            mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
-          fi
-          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
-          yes | sdkmanager --licenses || true
-          sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
-
-      - name: Set up Gradle Wrapper
+          curl -fSL -o ffmpeg.zip "https://github.com/mytka/ffmpeg-android/releases/download/v4.4/ffmpeg-v4.4-android-arm-arm64-x86-x86_64.zip"
+          mkdir -p ffmpeg_tmp
+          unzip -q ffmpeg.zip -d ffmpeg_tmp
+          find ffmpeg_tmp -name "libffmpeg.so" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
+      - name: Build with Gradle
+        run: ./gradlew assembleDebug
         
-        run: |
-          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            gradle wrapper --gradle-version 8.7
-          fi
-          chmod +x gradlew
-
-      - name: Download Node.js v22 & FFmpeg (arm64)
-        run: |
-          mkdir -p app/src/main/jniLibs/arm64-v8a app/libnode
-          curl -fSL -o node-android.zip https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v22.0.0/node-android-22.0.0-release.zip
-          unzip -q node-android.zip -d node_tmp
-          cp node_tmp/bin/arm64-v8a/libnode.so app/src/main/jniLibs/arm64-v8a/libnode.so
-          cp -r node_tmp/include app/libnode/include
-
-          curl -fSL -o ffmpeg-android.zip https://github.com/tyrrrz/FFmpegBin/releases/download/v6.0-7/ffmpeg-6.0-7-android-arm64-v8a.zip
-          unzip -q ffmpeg-android.zip -d ff_tmp
-          find ff_tmp -name "ffmpeg" -type f -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
-          chmod +x app/src/main/jniLibs/arm64-v8a/*
-
-      - name: Build Debug APK
-        
-        run: ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AutoEditor-4K-APK
-          path: AutoEditor-AndroidApp/app/build/outputs/apk/debug/*.apk
-          
