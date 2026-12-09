@@ -1,3 +1,4 @@
+name: Build APK
 
 on:
   workflow_dispatch:
@@ -7,20 +8,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      -name: Set up JDK
+      - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      -name: Set up Android SDK & NDK
+      - name: Set up Android SDK & NDK
         uses: android-actions/setup-android@v3
 
-      -name: Install NDK & CMake
+      - name: Install NDK & CMake
         run: sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Set up Gradle
@@ -28,7 +28,7 @@ jobs:
         with:
           gradle-version: 8.7
 
-      -name: Grant execute permission & Wrapper JAR
+      - name: Grant execute permission & Wrapper JAR
         run: |
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
             gradle wrapper --gradle-version 8.7
@@ -43,4 +43,17 @@ jobs:
           cp node_tmp/bin/arm64-v8a/libnode.so app/src/main/jniLibs/arm64-v8a/libnode.so
           cp -r node_tmp/include app/libnode/include
 
-          curl -L -o ffmpeg-
+          curl -L -o ffmpeg-android.zip "https://github.com/tyrrrz/FFmpegKit/releases/download/v6.0/ffmpeg-kit-full-6.0-LTS-android-arm64-v8a.aar"
+          unzip -q ffmpeg-android.zip -d ff_tmp
+          find ff_tmp -name "*.so" -exec cp {} app/src/main/jniLibs/arm64-v8a/ \;
+          chmod +x app/src/main/jniLibs/arm64-v8a/*.so
+
+      - name: Build APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          
