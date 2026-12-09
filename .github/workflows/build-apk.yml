@@ -51,7 +51,7 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Download Node.js v18 & FFmpeg (arm64)
+      - name: Download Node.js v22 & FFmpeg (arm64)
         run: |
           mkdir -p app/src/main/jniLibs/arm64-v8a app/libnode
           curl -fSL -o node-android.zip https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v20.2.0/node-android.zip
