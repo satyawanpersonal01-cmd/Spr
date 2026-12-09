@@ -45,7 +45,7 @@ jobs:
           gradle-version: 8.7
 
       - name: Set up Gradle Wrapper
-        working-directory: AutoEditor-AndroidApp
+        
         run: |
           if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
             gradle wrapper --gradle-version 8.7
@@ -66,7 +66,7 @@ jobs:
           chmod +x app/src/main/jniLibs/arm64-v8a/*
 
       - name: Build Debug APK
-        working-directory: AutoEditor-AndroidApp
+        
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
