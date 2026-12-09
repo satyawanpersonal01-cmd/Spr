@@ -1,27 +1,25 @@
+name: Build APK
 on:
-  push:
-    branches: [ main ]
+push:
+branches: [ main ]
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK
-        uses: actions/setup-java@v3
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-      - name: Grant execute permission for gradlew
-      - name: Download Gradle Wrapper JAR
-         run: |
-           mkdir -p gradle/wrapper
-          curl -sL -o gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.5/gradle/wrapper/gradle-wrapper.jar
-          run: chmod +x gradlew
-      - name: Build APK
-        run: ./gradlew assembleRelease
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-release
-          path: app/build/outputs/apk/release/*.apk
-
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+- name: Set up JDK
+uses: actions/setup-java@v3
+with:
+java-version: '17'
+distribution: 'temurin'
+- name: Grant execute permission for gradlew
+run: chmod +x gradlew
+- name: Download Gradle Wrapper JAR
+run: mkdir -p gradle/wrapper && curl -sL -o gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.5/gradle/wrapper/gradle-wrapper.jar
+- name: Build APK
+run: ./gradlew assembleRelease
+- name: Upload APK
+uses: actions/upload-artifact@v4
+with:
+name: app-release
+path: app/build/outputs/apk/release/*.apk
