@@ -19,6 +19,8 @@ jobs:
 
       - name: Set up Android SDK & NDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-sdk-licenses: true
 
       - name: Install NDK & CMake
         run: sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
@@ -37,13 +39,13 @@ jobs:
 
       - name: Download Node.js & FFmpeg (arm64)
         run: |
-          mkdir -p app/src/main/jniLibs/arm64-v8a app/libnode
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/ libnode
           curl -L -o node-android.zip "https://github.com/nodejs-mobile/nodejs-mobile/releases/download/nodejs-mobile-v18.20.4/nodejs-mobile-v18.20.4-android.zip"
           unzip -q node-android.zip -d node_tmp
           cp node_tmp/bin/arm64-v8a/libnode.so app/src/main/jniLibs/arm64-v8a/libnode.so
           cp -r node_tmp/include app/libnode/include
 
-          curl -L -o ffmpeg-android.zip "https://github.com/Tyrrrz/FFmpegBin/releases/latest/download/ffmpeg-android-arm64.zip"
+          curl -L -o ffmpeg-android.zip "https://github.com/tyrrrz/FFmpegBin/releases/latest/download/ffmpeg-android-arm64.zip"
           unzip -q ffmpeg-android.zip -d ff_tmp
           find ff_tmp -name "ffmpeg" -type f -exec cp {} app/src/main/jniLibs/arm64-v8a/libffmpeg.so \;
           chmod +x app/src/main/jniLibs/arm64-v8a/*.so
@@ -56,4 +58,3 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/*.apk
-          
